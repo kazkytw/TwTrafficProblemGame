@@ -7,6 +7,7 @@ import { act3 } from './acts/Act3';
 import { act4 } from './acts/Act4';
 import { act5 } from './acts/Act5';
 import { createEditor } from './dev/EditorMode';
+import { showMainMenu } from './ui/MainMenu';
 import { loadPlayerCar } from './sim/CarModel';
 
 // geometry saved by the editor (public/intersection.json); toggles always start off
@@ -52,8 +53,13 @@ async function main() {
     // pure scene-inspection mode: no story, just the free camera
     return;
   }
-  ctx.ui.setBlack(true);
-  await ctx.ui.waitForClick('點擊開始 — 第一章「真的看不到」');
+  // 主選單（?act=N 或 ?menu=0 直接跳過，方便除錯）
+  if (!params.has('act') && params.get('menu') !== '0') {
+    await showMainMenu(ctx);
+  } else {
+    ctx.ui.setBlack(true);
+    await ctx.ui.waitForClick('點擊開始 — 第一章「真的看不到」');
+  }
   ctx.audio.unlock();
   for (let i = startAt - 1; i < acts.length; i++) {
     await acts[i].run(ctx, shared);
